@@ -38,8 +38,9 @@ function Test-ZapretDir([string]$dir) {
   if ([string]::IsNullOrWhiteSpace($dir)) { return $false }
   try {
     if (-not (Test-Path -LiteralPath $dir -PathType Container)) { return $false }
-    if (Test-Path -LiteralPath (Join-Path $dir 'bin\winws.exe')) { return $true }
-    if (Test-Path -LiteralPath (Join-Path $dir 'winws.exe')) { return $true }
+    foreach ($exe in @('bin\winws.exe', 'bin\winws2.exe', 'winws.exe', 'winws2.exe')) {
+      if (Test-Path -LiteralPath (Join-Path $dir $exe)) { return $true }
+    }
   } catch { }
   return $false
 }
@@ -166,7 +167,7 @@ function Get-ZapretState {
   $processCount = 0
   $processId = 0
   try {
-    $processes = @(Get-Process -Name 'winws' -ErrorAction SilentlyContinue)
+    $processes = @(Get-Process -Name 'winws','winws2' -ErrorAction SilentlyContinue)
     $processCount = $processes.Count
     if ($processCount -gt 0) { $processId = [int]$processes[0].Id }
   } catch { }
